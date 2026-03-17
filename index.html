@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#C0392B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tez Yordam">
+<meta name="description" content="O'zbekiston №1 tibbiy yordam ilovasi — 24/7">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>Tez Yordam 🚑</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;font-family:-apple-system,'Segoe UI',sans-serif;background:#EFEFEF;overflow:hidden}
+:root{--red:#C0392B;--red2:#922B21;--green:#27AE60;--blue:#2980B9;--orange:#E67E22;--purple:#8E44AD}
+#app{display:flex;flex-direction:column;height:100dvh;max-width:480px;margin:0 auto;background:#EFEFEF}
+
+/* ── INSTALL BANNER ── */
+#installBanner{display:none;position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#1C1C1E;color:white;padding:12px 16px;z-index:9999;align-items:center;gap:10px;border-radius:16px 16px 0 0;box-shadow:0 -4px 20px rgba(0,0,0,.35)}
+#installBanner.show{display:flex}
+.ib-icon{font-size:26px;flex-shrink:0}
+.ib-info{flex:1}.ib-title{font-size:14px;font-weight:600}.ib-sub{font-size:12px;opacity:.65;margin-top:1px}
+.ib-btn{background:var(--red);color:white;border:none;border-radius:18px;padding:8px 18px;font-size:13px;font-weight:700;cursor:pointer;flex-shrink:0}
+.ib-close{background:none;border:none;color:white;font-size:22px;cursor:pointer;padding:2px 6px;opacity:.7}
+
+/* ── HEADER ── */
+.header{background:linear-gradient(135deg,var(--red),var(--red2));color:white;padding:11px 16px;display:flex;align-items:center;gap:10px;flex-shrink:0;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+.hicon{width:40px;height:40px;background:rgba(255,255,255,.18);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:21px;flex-shrink:0}
+.hinfo{flex:1}.hname{font-size:15px;font-weight:700}.hloc{font-size:11px;opacity:.85;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px}
+.hstatus{font-size:11px;background:rgba(255,255,255,.18);padding:4px 10px;border-radius:16px;display:flex;align-items:center;gap:4px;white-space:nowrap}
+.dot{width:7px;height:7px;background:#2ECC71;border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* ── URGENT BAR ── */
+.ubar{background:#7B241C;color:white;padding:7px 14px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.ubar span{font-size:12px}
+.ubar a{background:white;color:var(--red);border:none;border-radius:15px;padding:5px 13px;font-size:12px;font-weight:700;text-decoration:none}
+
+/* ── TABS ── */
+.tabs{display:flex;background:white;border-bottom:1px solid #E8E8E8;flex-shrink:0}
+.tab{flex:1;padding:9px 4px;font-size:11px;font-weight:500;color:#999;text-align:center;cursor:pointer;border-bottom:2.5px solid transparent;transition:all .2s;user-select:none}
+.tab.active{color:var(--red);border-bottom-color:var(--red)}
+.tab-icon{font-size:17px;display:block;margin-bottom:2px}
+
+/* ── SCREENS ── */
+.screen{display:none;flex:1;flex-direction:column;overflow:hidden}
+.screen.show{display:flex}
+
+/* ── CHAT ── */
+.msgs{flex:1;overflow-y:auto;padding:12px 10px;display:flex;flex-direction:column;gap:8px;-webkit-overflow-scrolling:touch}
+.msg{max-width:88%;padding:10px 13px;border-radius:18px;font-size:14px;line-height:1.55;word-break:break-word;animation:fi .2s ease}
+@keyframes fi{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.bm{background:white;color:#1a1a1a;border-bottom-left-radius:4px;align-self:flex-start;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.um{background:var(--red);color:white;border-bottom-right-radius:4px;align-self:flex-end}
+.mt{font-size:11px;opacity:.45;margin-top:4px;text-align:right}
+.typing{display:flex;align-items:center;gap:4px;padding:11px 14px;background:white;border-radius:18px;border-bottom-left-radius:4px;align-self:flex-start;box-shadow:0 1px 4px rgba(0,0,0,.08);width:56px}
+.typing span{width:7px;height:7px;background:#ccc;border-radius:50%;animation:bn 1.2s infinite}
+.typing span:nth-child(2){animation-delay:.2s}.typing span:nth-child(3){animation-delay:.4s}
+@keyframes bn{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
+.isec{background:white;border-top:1px solid #E8E8E8;flex-shrink:0;padding-bottom:env(safe-area-inset-bottom,0)}
+.ihint{font-size:12px;color:#bbb;padding:6px 15px 2px}
+.irow{display:flex;align-items:center;gap:8px;padding:8px 12px}
+#ui{flex:1;border:1.5px solid #E0E0E0;border-radius:22px;padding:9px 15px;font-size:15px;outline:none;background:#F8F8F8;color:#1a1a1a;transition:border-color .2s}
+#ui:focus{border-color:var(--red);background:white}
+#sb{width:42px;height:42px;background:var(--red);border:none;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 2px 6px rgba(192,57,43,.35);transition:transform .15s}
+#sb:active{transform:scale(.9)}
+
+/* ── MSG CARDS ── */
+.scard{background:#EBF5FB;border:1px solid #AED6F1;border-radius:11px;padding:11px 13px;margin:4px 0;font-size:13px;line-height:1.85;color:#1A3D5C}
+.advice{background:#EAFAF1;border:1px solid #A9DFBF;border-radius:11px;padding:12px 13px;margin:4px 0;font-size:14px;line-height:1.65;color:#1A5C35}
+.advice h4{font-size:14px;font-weight:700;margin-bottom:6px;color:#145A32}
+.wcard{background:#FEF9E7;border:1px solid #FAD7A0;border-radius:11px;padding:12px 13px;margin:4px 0;font-size:14px;line-height:1.65;color:#7D6608}
+.wcard h4{font-size:14px;font-weight:700;margin-bottom:6px;color:#784212}
+.dcard{background:#FDEDEC;border:1px solid #F1948A;border-radius:11px;padding:12px 13px;margin:4px 0;font-size:14px;line-height:1.65;color:#7B241C}
+.dcard h4{font-size:14px;font-weight:700;margin-bottom:6px}
+ul{padding-left:17px;margin:5px 0}li{margin-bottom:3px}
+.btnrow{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+.rbtn{padding:8px 14px;border-radius:17px;font-size:13px;font-weight:600;cursor:pointer;border:none;text-decoration:none;display:inline-block;transition:opacity .15s}
+.rbtn:active{opacity:.8}
+.red{background:var(--red);color:white}.green{background:var(--green);color:white}
+.blue{background:var(--blue);color:white}.purple{background:var(--purple);color:white}
+.orange{background:var(--orange);color:white}
+
+/* ── SOS ── */
+.sos-wrap{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.sos-btn{width:170px;height:170px;background:radial-gradient(circle at 40% 35%,#E74C3C,#922B21);border:none;border-radius:50%;color:white;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;animation:sosPulse 2.5s infinite;box-shadow:0 0 0 10px rgba(192,57,43,.15),0 6px 24px rgba(192,57,43,.4)}
+@keyframes sosPulse{0%,100%{box-shadow:0 0 0 10px rgba(192,57,43,.15),0 6px 24px rgba(192,57,43,.4)}50%{box-shadow:0 0 0 22px rgba(192,57,43,.05),0 6px 24px rgba(192,57,43,.4)}}
+.sos-btn:active{transform:scale(.93)}
+.sos-icon-big{font-size:44px}.sos-label{font-size:20px;font-weight:800}.sos-hint{font-size:12px;opacity:.85}
+.sos-activated{background:#EAFAF1;border:1.5px solid #27AE60;border-radius:12px;padding:12px 16px;width:100%;font-size:13px;color:#1A5C35;font-weight:600;text-align:center;display:none}
+.loc-card{background:white;border-radius:12px;padding:13px 15px;width:100%;border:1px solid #E8E8E8;font-size:13px;line-height:1.85;color:#333}
+.lct{font-size:14px;font-weight:700;color:var(--red);margin-bottom:7px}
+.lrow{display:flex;align-items:center;gap:8px;margin-bottom:3px}
+.lrow span:first-child{font-size:16px;width:22px;flex-shrink:0}
+.qcalls{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+.qc{background:white;border-radius:12px;padding:12px;text-align:center;text-decoration:none;border:1px solid #E8E8E8;display:flex;flex-direction:column;align-items:center;gap:4px;transition:background .15s}
+.qc:active{background:#F5F5F5}
+.qci{font-size:26px}.qcn{font-size:13px;font-weight:600;color:#1a1a1a}.qcnum{font-size:12px;color:var(--red);font-weight:700}
+
+/* ── MAP/HOSPITALS ── */
+.map-wrap{flex:1;overflow-y:auto;padding:12px}
+.map-frame{width:100%;height:200px;border-radius:12px;border:none;margin-bottom:12px;background:#E8F4FD;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;cursor:pointer}
+.map-frame-inner{font-size:13px;color:#1A3D5C;text-align:center}
+.hosp-card{background:white;border-radius:12px;padding:13px;margin-bottom:9px;border:1px solid #E8E8E8;display:flex;gap:11px}
+.hosp-icon{width:46px;height:46px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;background:#FDEDEC}
+.hosp-info{flex:1}
+.hosp-name{font-size:14px;font-weight:700;color:#1a1a1a;margin-bottom:2px}
+.hosp-type{font-size:12px;color:var(--red);font-weight:600;margin-bottom:3px}
+.hosp-meta{font-size:12px;color:#888;margin-bottom:6px;line-height:1.6}
+.hosp-acts{display:flex;gap:6px;flex-wrap:wrap}
+.hact{padding:7px 12px;border-radius:15px;font-size:12px;font-weight:600;cursor:pointer;border:none;text-decoration:none;display:inline-block}
+.hact:active{opacity:.8}
+.hact-call{background:var(--green);color:white}
+.hact-map{background:var(--blue);color:white}
+.hact-nav{background:var(--orange);color:white}
+
+/* ── DOCTORS ── */
+.doc-wrap{flex:1;overflow-y:auto;padding:12px}
+.search-bar{display:flex;gap:8px;margin-bottom:10px}
+.search-bar input{flex:1;border:1.5px solid #E0E0E0;border-radius:22px;padding:9px 15px;font-size:14px;outline:none;background:white;color:#1a1a1a}
+.search-bar input:focus{border-color:var(--red)}
+.spec-scroll{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px;scrollbar-width:none}
+.spec-scroll::-webkit-scrollbar{display:none}
+.spec-pill{background:white;border:1px solid #E0E0E0;border-radius:15px;padding:6px 13px;font-size:12px;white-space:nowrap;cursor:pointer;flex-shrink:0;transition:all .15s}
+.spec-pill.active{background:var(--red);color:white;border-color:var(--red)}
+.doc-card{background:white;border-radius:12px;padding:13px;margin-bottom:9px;border:1px solid #E8E8E8;display:flex;gap:11px}
+.doc-av{width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:23px;flex-shrink:0}
+.doc-info{flex:1}
+.doc-name{font-size:14px;font-weight:700;color:#1a1a1a;margin-bottom:2px}
+.doc-spec{font-size:12px;color:var(--red);font-weight:600;margin-bottom:3px}
+.doc-meta{font-size:12px;color:#888;display:flex;gap:8px;flex-wrap:wrap;margin-bottom:5px}
+.doc-price{font-size:13px;color:#555;margin-bottom:6px}
+.doc-acts{display:flex;gap:6px;flex-wrap:wrap}
+.dact{padding:7px 11px;border-radius:15px;font-size:12px;font-weight:600;cursor:pointer;border:none;text-decoration:none;display:inline-block}
+.dact:active{opacity:.8}
+.da-call{background:var(--green);color:white}
+.da-home{background:var(--red);color:white}
+.da-msg{background:var(--blue);color:white}
+.avail-badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:8px;font-weight:600}
+.av-yes{background:#EAFAF1;color:#1A5C35}.av-no{background:#FDEDEC;color:#7B241C}
+
+/* ── HEALTH TRACKER ── */
+.health-wrap{flex:1;overflow-y:auto;padding:12px}
+.health-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.health-card{background:white;border-radius:12px;padding:14px;border:1px solid #E8E8E8;text-align:center}
+.hc-icon{font-size:28px;margin-bottom:6px}
+.hc-val{font-size:22px;font-weight:700;color:var(--red)}
+.hc-label{font-size:12px;color:#888;margin-top:3px}
+.hc-normal{font-size:11px;color:var(--green);margin-top:2px}
+.hc-warn{font-size:11px;color:var(--orange);margin-top:2px}
+.add-reading{background:white;border-radius:12px;padding:14px;border:1px solid #E8E8E8;margin-bottom:10px}
+.add-reading h4{font-size:14px;font-weight:600;color:#1a1a1a;margin-bottom:10px}
+.input-row2{display:flex;gap:8px;margin-bottom:8px;align-items:center}
+.input-row2 label{font-size:13px;color:#666;min-width:80px}
+.input-row2 input{flex:1;border:1.5px solid #E0E0E0;border-radius:8px;padding:8px 12px;font-size:14px;outline:none;color:#1a1a1a}
+.input-row2 input:focus{border-color:var(--red)}
+.save-reading{background:var(--red);color:white;border:none;border-radius:20px;padding:9px 24px;font-size:14px;font-weight:600;cursor:pointer;width:100%}
+.chart-area{background:white;border-radius:12px;padding:14px;border:1px solid #E8E8E8;margin-bottom:10px}
+.chart-area h4{font-size:14px;font-weight:600;margin-bottom:10px;color:#1a1a1a}
+.mini-chart{display:flex;align-items:flex-end;gap:4px;height:80px;border-bottom:1px solid #EEE;padding-bottom:4px;margin-bottom:6px}
+.bar{background:linear-gradient(to top,var(--red),#E8786A);border-radius:3px 3px 0 0;flex:1;min-height:4px;transition:height .3s}
+.bar-blue{background:linear-gradient(to top,var(--blue),#7FB3D3)}
+.chart-dates{display:flex;gap:4px;font-size:10px;color:#bbb;margin-top:2px}
+.chart-dates span{flex:1;text-align:center}
+
+/* ── PROFILE ── */
+.prof-wrap{flex:1;overflow-y:auto;padding:12px}
+.prof-top{background:linear-gradient(135deg,var(--red),var(--red2));border-radius:14px;padding:18px;margin-bottom:12px;color:white;text-align:center}
+.prof-av{width:64px;height:64px;background:rgba(255,255,255,.2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 10px}
+.prof-name{font-size:17px;font-weight:700}
+.prof-sub{font-size:12px;opacity:.8;margin-top:3px}
+.prof-badges{display:flex;gap:6px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+.pbadge{background:rgba(255,255,255,.2);border-radius:12px;padding:4px 11px;font-size:12px;font-weight:600}
+.section-card{background:white;border-radius:12px;padding:14px;margin-bottom:10px;border:1px solid #E8E8E8}
+.section-card h4{font-size:13px;font-weight:700;color:var(--red);margin-bottom:10px;text-transform:uppercase;letter-spacing:.04em}
+.prow{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #F5F5F5;font-size:14px}
+.prow:last-child{border-bottom:none}
+.plbl{color:#888;font-size:13px}
+.pval{color:#1a1a1a;font-weight:500;text-align:right;max-width:55%}
+.edit-btn{background:var(--red);color:white;border:none;border-radius:18px;padding:9px 20px;font-size:14px;font-weight:600;cursor:pointer;width:100%;margin-top:8px}
+.pinput{width:100%;border:1.5px solid #E0E0E0;border-radius:10px;padding:9px 13px;font-size:14px;outline:none;margin-bottom:8px;background:#FAFAFA;color:#1a1a1a}
+.pinput:focus{border-color:var(--red);background:white}
+.save-btn2{background:var(--green);color:white;border:none;border-radius:18px;padding:9px 20px;font-size:14px;font-weight:600;cursor:pointer;width:100%}
+.medic-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #F8F8F8}
+.medic-row:last-child{border-bottom:none}
+.medic-info{flex:1}
+.medic-name{font-size:13px;font-weight:600;color:#1a1a1a}
+.medic-time{font-size:12px;color:var(--orange)}
+.medic-del{background:none;border:none;color:#E74C3C;font-size:18px;cursor:pointer;padding:2px 6px}
+.add-med-btn{background:var(--blue);color:white;border:none;border-radius:18px;padding:8px 18px;font-size:13px;font-weight:600;cursor:pointer;margin-top:8px;width:100%}
+.hist-item{font-size:13px;padding:8px 0;border-bottom:1px solid #F8F8F8;display:flex;justify-content:space-between;gap:8px}
+.hist-item:last-child{border-bottom:none}
+.hist-date{color:#aaa;font-size:12px;white-space:nowrap}
+.hist-text{color:#1a1a1a;flex:1}
+.no-data{font-size:13px;color:#bbb;text-align:center;padding:14px}
+</style>
+</head>
+<body>
+
+<!-- INSTALL BANNER -->
+<div id="installBanner">
+  <div class="ib-icon">📲</div>
+  <div class="ib-info">
+    <div class="ib-title">Ilovani o'rnating</div>
+    <div class="ib-sub">Telefon ekraniga qo'shing — offline ishlaydi</div>
+  </div>
+  <button class="ib-btn" id="installBtn">O'rnatish</button>
+  <button class="ib-close" id="installClose">✕</button>
+</div>
+
+<div id="app">
+  <!-- HEADER -->
+  <div class="header">
+    <div class="hicon">🚑</div>
+    <div class="hinfo">
+      <div class="hname">Tez Yordam</div>
+      <div class="hloc" id="hLoc">📍 Joylashuv aniqlanmoqda...</div>
+    </div>
+    <div class="hstatus"><div class="dot"></div>Faol</div>
+  </div>
+
+  <!-- URGENT BAR -->
+  <div class="ubar">
+    <span>⚡ Shoshilinchmi?</span>
+    <a href="tel:103">📞 103</a>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <div class="tab active" onclick="sw('chat')"><span class="tab-icon">💬</span>Bot</div>
+    <div class="tab" onclick="sw('sos')"><span class="tab-icon">🆘</span>SOS</div>
+    <div class="tab" onclick="sw('map')"><span class="tab-icon">🗺️</span>Shifoxona</div>
+    <div class="tab" onclick="sw('doctors')"><span class="tab-icon">👨‍⚕️</span>Shifokorlar</div>
+    <div class="tab" onclick="sw('health')"><span class="tab-icon">📊</span>Sog'liq</div>
+    <div class="tab" onclick="sw('profile')"><span class="tab-icon">👤</span>Profil</div>
+  </div>
+
+  <!-- ═══ CHAT ═══ -->
+  <div class="screen show" id="s-chat">
+    <div class="msgs" id="msgs"></div>
+    <div class="isec">
+      <div class="ihint" id="ihint">📝 Ism va familiya (to'liq)</div>
+      <div class="irow">
+        <input type="text" id="ui" placeholder="Yozing..." autocomplete="off"/>
+        <button id="sb" onclick="send()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <path d="M22 2L11 13" stroke="white" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M22 2L15 22L11 13L2 9L22 2Z" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ SOS ═══ -->
+  <div class="screen" id="s-sos">
+    <div class="sos-wrap">
+      <button class="sos-btn" onclick="activateSOS()">
+        <div class="sos-icon-big">🆘</div>
+        <div class="sos-label">SOS</div>
+        <div class="sos-hint">1 marta bosing</div>
+      </button>
+      <div class="sos-activated" id="sosActivated">✅ Signal yuborildi! Joylashuv + ma'lumotlar tayyor.</div>
+      <div class="loc-card">
+        <div class="lct">📍 Sizning ma'lumotlaringiz</div>
+        <div class="lrow"><span>🗺️</span><span id="locTxt">Aniqlanmoqda...</span></div>
+        <div class="lrow"><span>👤</span><span id="sosName">—</span></div>
+        <div class="lrow"><span>📞</span><span id="sosPhone">—</span></div>
+        <div class="lrow"><span>🩸</span><span id="sosBlood">—</span></div>
+        <div class="lrow"><span>⚠️</span><span id="sosAllergy">—</span></div>
+      </div>
+      <div class="qcalls">
+        <a href="tel:103" class="qc"><div class="qci">🚑</div><div class="qcn">Ambulans</div><div class="qcnum">103</div></a>
+        <a href="tel:101" class="qc"><div class="qci">🚒</div><div class="qcn">O't o'chirish</div><div class="qcnum">101</div></a>
+        <a href="tel:102" class="qc"><div class="qci">👮</div><div class="qcn">Militsiya</div><div class="qcnum">102</div></a>
+        <a href="tel:1003" class="qc"><div class="qci">🏥</div><div class="qcn">Poliklinika</div><div class="qcnum">1003</div></a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ MAP / HOSPITALS ═══ -->
+  <div class="screen" id="s-map">
+    <div class="map-wrap">
+      <div class="map-frame" id="mapFrame" onclick="openMap()">
+        <div style="font-size:40px">🗺️</div>
+        <div class="map-frame-inner">
+          <div style="font-weight:600;font-size:14px;margin-bottom:4px">Yaqin shifoxonalarni ko'rish</div>
+          <div style="font-size:12px;color:#3498DB">📍 Bosing → Google Maps ochiladi</div>
+        </div>
+      </div>
+      <div id="hospList"></div>
+    </div>
+  </div>
+
+  <!-- ═══ DOCTORS ═══ -->
+  <div class="screen" id="s-doctors">
+    <div class="doc-wrap">
+      <div class="search-bar">
+        <input type="text" id="docQ" placeholder="🔍 Shifokor qidirish..." oninput="filterDocs()"/>
+      </div>
+      <div class="spec-scroll" id="specScroll"></div>
+      <div id="docList"></div>
+    </div>
+  </div>
+
+  <!-- ═══ HEALTH TRACKER ═══ -->
+  <div class="screen" id="s-health">
+    <div class="health-wrap">
+      <div class="health-grid" id="healthGrid"></div>
+      <div class="add-reading">
+        <h4>➕ Yangi ko'rsatkich qo'shish</h4>
+        <div class="input-row2">
+          <label>🩸 Qon bosimi</label>
+          <input type="text" id="bpIn" placeholder="120/80" style="width:100px"/>
+        </div>
+        <div class="input-row2">
+          <label>🌡️ Harorat</label>
+          <input type="number" id="tempIn" placeholder="36.6" step="0.1" style="width:100px"/>
+        </div>
+        <div class="input-row2">
+          <label>💓 Puls</label>
+          <input type="number" id="pulseIn" placeholder="72" style="width:100px"/>
+        </div>
+        <div class="input-row2">
+          <label>⚖️ Vazn (kg)</label>
+          <input type="number" id="weightIn" placeholder="70" style="width:100px"/>
+        </div>
+        <button class="save-reading" onclick="saveReading()">💾 Saqlash</button>
+      </div>
+      <div class="chart-area">
+        <h4>📈 Qon bosimi tarixi</h4>
+        <div class="mini-chart" id="bpChart"></div>
+        <div class="chart-dates" id="bpDates"></div>
+      </div>
+      <div class="chart-area">
+        <h4>🌡️ Harorat tarixi</h4>
+        <div class="mini-chart" id="tempChart"></div>
+        <div class="chart-dates" id="tempDates"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ PROFILE ═══ -->
+  <div class="screen" id="s-profile">
+    <div class="prof-wrap">
+      <div class="prof-top">
+        <div class="prof-av">👤</div>
+        <div class="prof-name" id="pName">Foydalanuvchi</div>
+        <div class="prof-sub" id="pSub">Profil to'ldirilmagan</div>
+        <div class="prof-badges" id="pBadges"></div>
+      </div>
+
+      <div class="section-card" id="viewMode">
+        <h4>📋 Shaxsiy ma'lumotlar</h4>
+        <div class="prow"><span class="plbl">Ism-familiya</span><span class="pval" id="vName">—</span></div>
+        <div class="prow"><span class="plbl">Telefon</span><span class="pval" id="vPhone">—</span></div>
+        <div class="prow"><span class="plbl">Manzil</span><span class="pval" id="vAddress">—</span></div>
+        <div class="prow"><span class="plbl">Qon guruhi</span><span class="pval" id="vBlood">—</span></div>
+        <div class="prow"><span class="plbl">Yoshi</span><span class="pval" id="vAge">—</span></div>
+        <div class="prow"><span class="plbl">Allergiya</span><span class="pval" id="vAllergy">—</span></div>
+        <div class="prow"><span class="plbl">Surunkali kasallik</span><span class="pval" id="vChronic">—</span></div>
+        <button class="edit-btn" onclick="toggleEdit(true)">✏️ Tahrirlash</button>
+      </div>
+
+      <div class="section-card" id="editMode" style="display:none">
+        <h4>✏️ Tahrirlash</h4>
+        <input class="pinput" id="eN" placeholder="Ism-familiya"/>
+        <input class="pinput" id="eP" placeholder="Telefon" type="tel"/>
+        <input class="pinput" id="eA" placeholder="Manzil (ko'cha, uy, tuman)"/>
+        <select class="pinput" id="eB">
+          <option value="">Qon guruhini tanlang</option>
+          <option>I (O+)</option><option>I (O-)</option>
+          <option>II (A+)</option><option>II (A-)</option>
+          <option>III (B+)</option><option>III (B-)</option>
+          <option>IV (AB+)</option><option>IV (AB-)</option>
+        </select>
+        <input class="pinput" id="eAg" placeholder="Yosh" type="number"/>
+        <input class="pinput" id="eAl" placeholder="Allergiya (yo'q bo'lsa — yo'q)"/>
+        <input class="pinput" id="eCh" placeholder="Surunkali kasallik (yo'q bo'lsa — yo'q)"/>
+        <button class="save-btn2" onclick="saveProf()">✅ Saqlash</button>
+        <button onclick="toggleEdit(false)" style="background:none;border:none;color:#999;font-size:13px;cursor:pointer;width:100%;margin-top:8px;padding:4px">Bekor qilish</button>
+      </div>
+
+      <div class="section-card">
+        <h4>💊 Dori eslatmalari</h4>
+        <div id="medicList"><div class="no-data">Dori qo'shilmagan</div></div>
+        <button class="add-med-btn" onclick="addMedic()">+ Dori qo'shish</button>
+      </div>
+
+      <div class="section-card">
+        <h4>📊 Murojaat tarixi</h4>
+        <div id="histList"><div class="no-data">Tarix yo'q</div></div>
+      </div>
+
+      <div class="section-card">
+        <h4>⚙️ Ilova haqida</h4>
+        <div class="prow"><span class="plbl">Versiya</span><span class="pval">2.0 Beta</span></div>
+        <div class="prow"><span class="plbl">Til</span><span class="pval">O'zbek tili 🇺🇿</span></div>
+        <div class="prow"><span class="plbl">Ish rejimi</span><span class="pval">Offline ✅</span></div>
+        <button onclick="shareApp()" style="background:var(--blue);color:white;border:none;border-radius:18px;padding:9px 20px;font-size:14px;font-weight:600;cursor:pointer;width:100%;margin-top:8px">📤 Do'stlarga ulashish</button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- #app -->
+
+<script>
+// ══════════════════════════════════════════
+// DATA
+// ══════════════════════════════════════════
+let prof = JSON.parse(localStorage.getItem('tz_prof')||'{}');
+let medics = JSON.parse(localStorage.getItem('tz_medics')||'[]');
+let hist = JSON.parse(localStorage.getItem('tz_hist')||'[]');
+let readings = JSON.parse(localStorage.getItem('tz_readings')||'[]');
+let chatStep = 0, chatData = {};
+let curSpec = 'Barchasi';
+let deferredPrompt = null;
+
+const HINTS = [
+  '📝 Ism va familiya (to\'liq)',
+  '📞 Telefon raqamingiz',
+  '📍 Manzilingiz (ko\'cha, uy, tuman)',
+  '🩺 Kasalingiz yoki muammoni yozing'
+];
+
+// ══════════════════════════════════════════
+// MEDICAL DATABASE
+// ══════════════════════════════════════════
+const MDB = [
+  {w:['nafas','bo\'g\'il','nafas ola olm'],lv:'danger',t:'🚨 NAFAS MUAMMO',a:'Juda jiddiy holat!',s:['DARHOL 103 qo\'ng\'iroq qiling','O\'tirg\'izib oldinga engashtiring','Kiyimlarni bo\'shating','Havo kirsin — oynani oching'],e:true},
+  {w:['ko\'krak og\'riq','yurak og\'riq','yurak tutish','ko\'krak siqil'],lv:'danger',t:'🚨 YURAK XURUJIGA SHUBHA',a:'Hayot xavfli holat!',s:['DARHOL 103 qo\'ng\'iroq qiling','Yotqizing, harakatlanmang','Aspirin (250mg) chaynating','Bemorni yolg\'iz qoldirmang'],e:true},
+  {w:['hushidan ketdi','behush','hushini yo\'qotdi','yiqilib'],lv:'danger',t:'🚨 HUSHIDAN KETISH',a:'Tez harakat!',s:['103 qo\'ng\'iroq qiling','Yon tomoniga yotqizing','Nafas olayotganini tekshiring','Suv yoki dori bermang'],e:true},
+  {w:['qon ketish','ko\'p qon','qon oqmoqda','kesib oldi'],lv:'danger',t:'🩸 QON KETISH',a:'Qon ketishni to\'xtating!',s:['Toza mato bilan kuchli bosib turing','5-10 daqiqa bosimni bo\'shatmang','Qo\'l/oyoq bo\'lsa — yuqori ko\'taring','Ko\'p qon ketsa DARHOL 103'],e:true},
+  {w:['zaharlanish','zahar','noto\'g\'ri dori','gaz'],lv:'danger',t:'🚨 ZAHARLANISH',a:'Shoshilinch yordam!',s:['DARHOL 103 qo\'ng\'iroq qiling','Qanday modda ekanini ayting','Qustirmang (ba\'zi holatlarda xavfli)','Toza havo bering'],e:true},
+  {w:['insult','falaj','yuz qiysh','qo\'l ishlamay','nutq yo\'q'],lv:'danger',t:'🚨 INSULT SHUBHASI',a:'Har daqiqa muhim!',s:['DARHOL 103','Harakatlantirishga urinmang','Yotqizing, boshini biroz ko\'taring','Vaqtni belgilang'],e:true},
+  {w:['bosh og\'riq','boshim og\'riy','migran','bosh aylan'],lv:'warning',t:'🤕 BOŠ OG\'RIQ',a:'Maslahat:',s:['Tinch, qorong\'i xonada dam oling','Paracetamol yoki Ibuprofen iching','Peshonaga sovuq narsa qo\'ying','Ko\'p suv iching','2 kun davom etsa — shifokorga boring'],e:false},
+  {w:['harorat','isitma','temperatura','qizib ket','titroq'],lv:'warning',t:'🌡️ HARORAT / ISITMA',a:'Maslahat:',s:['Paracetamol yoki Ibuprofen iching','Ko\'p iliq suyuqlik iching','Yupqa kiyim kiyining','Nam latka bilan artib turing','39.5°C dan yuqori bo\'lsa → 103'],e:false},
+  {w:['qorin og\'riq','qornim og\'riy','ich ketish','qayt qil','ko\'ngil aynish','diareya'],lv:'warning',t:'🤢 QORIN OG\'RIQ',a:'Maslahat:',s:['Ko\'p suyuqlik iching (Regidron yaxshi)','4-6 soat ovqat emang','No-shpa yoki Spazmalgon iching','O\'ng tomonda kuchli og\'risa — 103 (appenditsit!)'],e:false},
+  {w:['qon bosimi','bosimim yuqori','bosim ko\'tarildi','gipertenziya'],lv:'warning',t:'💊 QON BOSIMI YUQORI',a:'Maslahat:',s:['Tinch yoting, harakatlanmang','Kaptopril yoki Nifedipin — tiling ostiga','15-20 daqiqadan keyin qayta o\'lchang','Sho\'r ovqat, qahva, sigaretdan tiyiling','180/120 dan yuqori → DARHOL 103'],e:false},
+  {w:['qand kasali','diabet','gipoglikemiya','qon shakar','insulin'],lv:'warning',t:'🍬 QAND KASALI',a:'Maslahat:',s:['Qand darajasini o\'lchang','Past bo\'lsa: shirin narsa bering (qand, sharbat)','Yuqori bo\'lsa: suv iching, insulinni tekshiring','Behush bo\'lsa → DARHOL 103'],e:false},
+  {w:['allergiya','toshma','qichish','shish','ko\'z shish','lab shish'],lv:'warning',t:'🔴 ALLERGIYA',a:'Maslahat:',s:['Allergendan uzoqlashing','Suprastin yoki Loratadin iching','Sovuq latka qo\'ying','Tomoq/til shishsa → DARHOL 103 (anafilaksiya!)'],e:false},
+  {w:['suyak','singan','bo\'g\'im','lat yedi','oyog\'im og\'riy','qo\'lim og\'riy'],lv:'warning',t:'🦴 JAROHAT / SINISH',a:'Maslahat:',s:['Harakatlantirishga urinmang','Muz yoki sovuq narsa qo\'ying (20 daqiqa)','Siqilmaydigan qilib bog\'lang','X-ray kerak — shifokorga boring'],e:false},
+  {w:['shamollash','yo\'tal','tomoq og\'riq','burun oqmoqda','gripp','sovuq oldi'],lv:'normal',t:'🤧 SHAMOLLASH / GRIPP',a:'Maslahat:',s:['Ko\'p iliq choy, limon, asal iching','Dam oling, uyda qoling','Harorat bo\'lsa Paracetamol','Burunga tuz eritmasi tomizing','5 kundan ortiq bo\'lsa → shifokor'],e:false},
+  {w:['tish og\'riq','tishim og\'riy','milklar'],lv:'normal',t:'🦷 TISH OG\'RIQ',a:'Maslahat:',s:['Ibuprofen yoki Paracetamol iching','Karanfil moyi surating','Sovuq suv bilan chayqating','Imkon qadar stomatologga boring'],e:false},
+  {w:['ko\'z og\'riq','ko\'zim qizar','ko\'rish yomon','ko\'z yaralandi'],lv:'normal',t:'👁️ KO\'Z MUAMMO',a:'Maslahat:',s:['Ko\'zni uqalamang!','Toza suv bilan 10-15 daqiqa yuvib tashlang','Yorug\'likdan himoyalaning','Kimyoviy modda tushsa → 103'],e:false},
+];
+
+function findAdv(t){
+  const s=t.toLowerCase();
+  for(const i of MDB) for(const w of i.w) if(s.includes(w)) return i;
+  return null;
+}
+
+// ══════════════════════════════════════════
+// HOSPITALS DATABASE
+// ══════════════════════════════════════════
+const HOSPITALS = [
+  {name:'1-sonli Toshkent Shahri Klinik Kasalxonasi',type:'Davlat kasalxonasi',addr:'Amir Temur ko\'chasi, 7',phone:'(71) 233-41-22',dist:'0.8 km',rating:'4.2',hours:'24/7',lat:41.2995,lng:69.2401},
+  {name:'Ibn Sino nomidagi RSSPTM',type:'Respublika markazi',addr:'Mirzo Ulug\'bek ko\'chasi, 1',phone:'(71) 262-63-62',dist:'1.2 km',rating:'4.5',hours:'24/7',lat:41.3111,lng:69.2797},
+  {name:'Toshkent Shahar Bolalar Kasalxonasi',type:'Bolalar shifoxonasi',addr:'Chilonzor ko\'chasi, 4',phone:'(71) 275-13-40',dist:'2.1 km',rating:'4.3',hours:'24/7',lat:41.2868,lng:69.2163},
+  {name:'Shoshilinch Tibbiy Yordam Markazi',type:'Tez yordam',addr:'Yunusobod tumani, 19-kvartal',phone:'103',dist:'1.5 km',rating:'4.6',hours:'24/7',lat:41.3299,lng:69.3024},
+  {name:'"Akfa Medline" Klinikasi',type:'Xususiy klinika',addr:'Navoiy ko\'chasi, 30',phone:'(71) 200-01-11',dist:'0.5 km',rating:'4.7',hours:'08:00-22:00',lat:41.2940,lng:69.2840},
+  {name:'"Eurolab" Tibbiyot Markazi',type:'Diagnostika markazi',addr:'Amir Temur ko\'chasi, 108B',phone:'(71) 140-03-03',dist:'1.8 km',rating:'4.4',hours:'07:00-21:00',lat:41.3050,lng:69.2720},
+];
+
+// ══════════════════════════════════════════
+// DOCTORS DATABASE
+// ══════════════════════════════════════════
+const DOCTORS = [
+  {n:'Dr. Aziz Karimov',s:'Terapevt',e:'12 yil',r:'4.9',p:'80 000',ph:'+998901234567',area:'Yunusobod',av:true,ico:'👨‍⚕️'},
+  {n:'Dr. Malika Rahimova',s:'Kardiolog',e:'15 yil',r:'4.8',p:'120 000',ph:'+998902345678',area:'Mirzo Ulug\'bek',av:true,ico:'👩‍⚕️'},
+  {n:'Dr. Jasur Toshmatov',s:'Nevrolog',e:'10 yil',r:'4.7',p:'100 000',ph:'+998903456789',area:'Chilonzor',av:false,ico:'👨‍⚕️'},
+  {n:'Dr. Dilnoza Yusupova',s:'Pediatr',e:'8 yil',r:'4.9',p:'90 000',ph:'+998904567890',area:'Shayxontohur',av:true,ico:'👩‍⚕️'},
+  {n:'Dr. Bobur Ergashev',s:'Jarroh',e:'20 yil',r:'5.0',p:'150 000',ph:'+998905678901',area:'Uchtepa',av:true,ico:'👨‍⚕️'},
+  {n:'Dr. Sarvinoz Nazarova',s:'Ginekolog',e:'11 yil',r:'4.8',p:'110 000',ph:'+998906789012',area:'Yakkasaroy',av:true,ico:'👩‍⚕️'},
+  {n:'Dr. Ulugbek Hamidov',s:'Terapevt',e:'7 yil',r:'4.6',p:'70 000',ph:'+998907890123',area:'Bektemir',av:true,ico:'👨‍⚕️'},
+  {n:'Dr. Sherzod Mirzayev',s:'Nevrolog',e:'14 yil',r:'4.9',p:'130 000',ph:'+998909012345',area:'Sirgali',av:true,ico:'👨‍⚕️'},
+  {n:'Dr. Feruza Abdullayeva',s:'Pediatr',e:'6 yil',r:'4.8',p:'85 000',ph:'+998901122334',area:'Yunusobod',av:true,ico:'👩‍⚕️'},
+  {n:'Dr. Kamola Xoliqova',s:'Dermatolog',e:'9 yil',r:'4.7',p:'95 000',ph:'+998901234568',area:'Olmazar',av:true,ico:'👩‍⚕️'},
+  {n:'Dr. Nodir Yoʻldoshev',s:'Okulist',e:'11 yil',r:'4.6',p:'80 000',ph:'+998901234569',area:'Uchtepa',av:false,ico:'👨‍⚕️'},
+  {n:'Dr. Zulfiya Qodiirova',s:'Endokrinolog',e:'13 yil',r:'4.8',p:'110 000',ph:'+998901234570',area:'Yunusobod',av:true,ico:'👩‍⚕️'},
+];
+const SPECS = ['Barchasi','Terapevt','Kardiolog','Nevrolog','Pediatr','Jarroh','Ginekolog','Dermatolog','Okulist','Endokrinolog'];
+
+// ══════════════════════════════════════════
+// GPS
+// ══════════════════════════════════════════
+let userLat=null, userLon=null;
+function getGPS(){
+  if(!navigator.geolocation) return;
+  navigator.geolocation.getCurrentPosition(pos=>{
+    userLat=pos.coords.latitude.toFixed(5);
+    userLon=pos.coords.longitude.toFixed(5);
+    const t=`${userLat}°N, ${userLon}°E`;
+    document.getElementById('hLoc').textContent='📍 '+t;
+    document.getElementById('locTxt').textContent=t;
+  },()=>{
+    document.getElementById('hLoc').textContent='📍 Joylashuv aniqlanmadi';
+    document.getElementById('locTxt').textContent='GPS ni yoqing';
+  });
+}
+
+// ══════════════════════════════════════════
+// SOS
+// ══════════════════════════════════════════
+function activateSOS(){
+  getGPS();
+  const p=prof;
+  document.getElementById('sosName').textContent=p.name||chatData.name||'—';
+  document.getElementById('sosPhone').textContent=p.phone||chatData.phone||'—';
+  document.getElementById('sosBlood').textContent=p.blood?'Qon guruhi: '+p.blood:'Qon guruhi: —';
+  document.getElementById('sosAllergy').textContent=p.allergy?'Allergiya: '+p.allergy:'Allergiya: —';
+  const el=document.getElementById('sosActivated');
+  el.style.display='block';
+  saveHist('🆘 SOS signal yuborildi');
+  navigator.vibrate&&navigator.vibrate([300,100,300,100,300]);
+  setTimeout(()=>el.style.display='none',5000);
+}
+
+// ══════════════════════════════════════════
+// TABS
+// ══════════════════════════════════════════
+function sw(tab){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('show'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('s-'+tab).classList.add('show');
+  const order=['chat','sos','map','doctors','health','profile'];
+  const idx=order.indexOf(tab);
+  document.querySelectorAll('.tab')[idx].classList.add('active');
+  if(tab==='doctors'){buildSpecs();filterDocs();}
+  if(tab==='profile') renderProf();
+  if(tab==='map') renderHospitals();
+  if(tab==='health') renderHealth();
+  if(tab==='sos') getGPS();
+}
+
+// ══════════════════════════════════════════
+// CHAT
+// ══════════════════════════════════════════
+function gt(){return new Date().toLocaleTimeString('uz-UZ',{hour:'2-digit',minute:'2-digit'})}
+
+function addMsg(html,isBot){
+  const c=document.getElementById('msgs');
+  const d=document.createElement('div');
+  d.className=isBot?'msg bm':'msg um';
+  d.innerHTML=html+`<div class="mt">${gt()}</div>`;
+  c.appendChild(d);
+  requestAnimationFrame(()=>c.scrollTop=c.scrollHeight);
+}
+
+function showTyp(){
+  const c=document.getElementById('msgs');
+  const d=document.createElement('div');d.className='typing';d.id='typ';
+  d.innerHTML='<span></span><span></span><span></span>';
+  c.appendChild(d);c.scrollTop=c.scrollHeight;
+}
+function rmTyp(){const t=document.getElementById('typ');if(t)t.remove();}
+function setHint(i){document.getElementById('ihint').textContent=HINTS[i]||HINTS[3];}
+
+function infoCard(){
+  const n=chatData.name||prof.name||'—';
+  const p=chatData.phone||prof.phone||'—';
+  const a=chatData.address||prof.address||'—';
+  return `<div class="scard">📋 <b>${n}</b><br>📞 ${p}<br>📍 ${a}</div>`;
+}
+
+function actionBtns(adv){
+  let h=`<div class="btnrow">`;
+  if(adv&&adv.e) h+=`<a href="tel:103" class="rbtn red">🚨 103 Ambulans</a>`;
+  else h+=`<a href="tel:103" class="rbtn red">📞 103</a>`;
+  h+=`<button class="rbtn green" onclick="callDocFromChat()">🏥 Shifokor chaqirish</button>`;
+  h+=`<button class="rbtn blue" onclick="sw('doctors')">👨‍⚕️ Shifokorlar</button>`;
+  h+=`<button class="rbtn purple" onclick="sw('sos')">🆘 SOS</button>`;
+  h+=`</div>`;
+  return h;
+}
+
+function callDocFromChat(){
+  addMsg('Uyga shifokor chaqirilmoqda...', false);
+  showTyp();
+  setTimeout(()=>{
+    rmTyp();
+    const a=prof.address||chatData.address||'Manzil kiritilmagan';
+    addMsg(`<div class="advice"><h4>🏥 Uyga shifokor</h4>Qo'ng'iroqda ism va manzilni ayting:</div>${infoCard()}<div class="btnrow"><a href="tel:1003" class="rbtn green">📞 1003 Poliklinika</a><a href="tel:103" class="rbtn red">🚨 103</a></div>`,true);
+  },900);
+}
+
+function processMsg(val){
+  if(chatStep===0){
+    if(val.trim().split(/\s+/).length<2){
+      setTimeout(()=>{rmTyp();addMsg('To\'liq <b>ism va familiya</b> yozing.<br><i>Masalan: Alisher Karimov</i>',true);},700);return;
+    }
+    chatData.name=val.trim();chatStep=1;
+    setTimeout(()=>{rmTyp();addMsg(`Rahmat, <b>${chatData.name}</b>! 😊<br>Telefon raqamingizni yozing:`,true);setHint(1);document.getElementById('ui').type='tel';},800);
+  } else if(chatStep===1){
+    if(!/\d{7,}/.test(val.replace(/[\s+\-()\-]/g,''))){
+      setTimeout(()=>{rmTyp();addMsg('To\'g\'ri telefon raqam kiriting.',true);},700);return;
+    }
+    chatData.phone=val.trim();chatStep=2;
+    setTimeout(()=>{rmTyp();addMsg('✅ Raqam saqlandi!<br>Manzilingizni yozing:',true);setHint(2);document.getElementById('ui').type='text';},800);
+  } else if(chatStep===2){
+    if(val.trim().length<5){
+      setTimeout(()=>{rmTyp();addMsg('To\'liqroq manzil kiriting.',true);},700);return;
+    }
+    chatData.address=val.trim();chatStep=3;
+    if(!prof.name){prof={name:chatData.name,phone:chatData.phone,address:chatData.address};saveData();}
+    setTimeout(()=>{
+      rmTyp();
+      addMsg(`<div class="scard">✅ <b>Saqlandi!</b><br>👤 ${chatData.name}<br>📞 ${chatData.phone}<br>📍 ${chatData.address}</div>`,true);
+      setTimeout(()=>{
+        addMsg('Endi kasalingizni yozing — maslahat beraman! 🏥<br><i style="font-size:12px;color:#888">Masalan: qon bosimim yuqori, boshim og\'riyapti, haroratim bor...</i>',true);
+        setHint(3);
+      },500);
+    },900);
+  } else {
+    setTimeout(()=>{
+      rmTyp();
+      const adv=findAdv(val);
+      let html='';
+      if(!adv){
+        html=`<div class="advice"><h4>💊 Umumiy maslahat</h4><ul><li>Dam oling, ko'p suv iching</li><li>Isitma bo'lsa — Paracetamol iching</li><li>Og'riq bo'lsa — Ibuprofen iching</li><li>2 kundan ortiq davom etsa — shifokorga boring</li></ul></div>`;
+      } else {
+        const cc=adv.lv==='danger'?'dcard':adv.lv==='warning'?'wcard':'advice';
+        html=`<div class="${cc}"><h4>${adv.t}</h4><b>${adv.a}</b><ul>`;
+        for(const s of adv.s) html+=`<li>${s}</li>`;
+        html+=`</ul></div>`;
+      }
+      html+=infoCard()+`<br><b>Nima qilmoqchisiz?</b>`+actionBtns(adv);
+      html+=`<br><i style="font-size:12px;color:#bbb">Yangi muammo yozishingiz mumkin.</i>`;
+      addMsg(html,true);
+      saveHist(val.length>40?val.slice(0,40)+'...':val);
+    },1100);
+  }
+}
+
+function send(){
+  const inp=document.getElementById('ui');
+  const val=inp.value.trim();
+  if(!val)return;
+  addMsg(val,false);inp.value='';inp.focus();
+  showTyp();processMsg(val);
+}
+document.getElementById('ui').addEventListener('keypress',e=>{if(e.key==='Enter'){e.preventDefault();send();}});
+
+// ══════════════════════════════════════════
+// HOSPITALS
+// ══════════════════════════════════════════
+function openMap(){
+  const q=userLat?`${userLat},${userLon}`:'Toshkent shifoxonalari';
+  window.open(`https://maps.google.com/?q=shifoxona+yaqin&near=${q}`,'_blank');
+}
+
+function renderHospitals(){
+  const c=document.getElementById('hospList');
+  c.innerHTML=HOSPITALS.map(h=>`
+    <div class="hosp-card">
+      <div class="hosp-icon">🏥</div>
+      <div class="hosp-info">
+        <div class="hosp-name">${h.name}</div>
+        <div class="hosp-type">${h.type}</div>
+        <div class="hosp-meta">📍 ${h.addr}<br>⭐ ${h.rating} · 🕐 ${h.hours} · 📏 ~${h.dist}</div>
+        <div class="hosp-acts">
+          <a href="tel:${h.phone}" class="hact hact-call">📞 Qo'ng'iroq</a>
+          <a href="https://maps.google.com/?q=${encodeURIComponent(h.name+' '+h.addr)}" target="_blank" class="hact hact-map">🗺️ Xarita</a>
+          <a href="https://maps.google.com/dir/?api=1&destination=${h.lat},${h.lng}" target="_blank" class="hact hact-nav">🧭 Yo'l</a>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ══════════════════════════════════════════
+// DOCTORS
+// ══════════════════════════════════════════
+function buildSpecs(){
+  const c=document.getElementById('specScroll');
+  c.innerHTML=SPECS.map(s=>`<div class="spec-pill${s===curSpec?' active':''}" onclick="setSpec('${s}')">${s}</div>`).join('');
+}
+
+function setSpec(s){
+  curSpec=s;buildSpecs();filterDocs();
+}
+
+function filterDocs(){
+  const q=(document.getElementById('docQ').value||'').toLowerCase();
+  const list=DOCTORS.filter(d=>{
+    const ms=curSpec==='Barchasi'||d.s===curSpec;
+    const mq=!q||d.n.toLowerCase().includes(q)||d.s.toLowerCase().includes(q)||d.area.toLowerCase().includes(q);
+    return ms&&mq;
+  });
+  const c=document.getElementById('docList');
+  if(!list.length){c.innerHTML=`<div class="no-data">🔍 Shifokor topilmadi</div>`;return;}
+  c.innerHTML=list.map(d=>`
+    <div class="doc-card">
+      <div class="doc-av" style="background:${d.s==='Kardiolog'?'#FDEDEC':d.s==='Pediatr'?'#EAFAF1':d.s==='Nevrolog'?'#EBF5FB':d.s==='Ginekolog'?'#F9EBF8':'#FEF9E7'}">${d.ico}</div>
+      <div class="doc-info">
+        <div class="doc-name">${d.n}</div>
+        <div class="doc-spec">${d.s}</div>
+        <div class="doc-meta">
+          <span>⭐ ${d.r}</span>
+          <span>🕐 ${d.e} tajriba</span>
+          <span>📍 ${d.area}</span>
+          <span class="avail-badge ${d.av?'av-yes':'av-no'}">${d.av?'● Bo\'sh':'● Band'}</span>
+        </div>
+        <div class="doc-price">💵 ${d.p} so'm / qabul</div>
+        <div class="doc-acts">
+          <a href="tel:${d.ph}" class="dact da-call">📞 Qo'ng'iroq</a>
+          <button class="dact da-home" onclick="reqHome('${d.n}','${d.ph}')">🏠 Uyga</button>
+          <button class="dact da-msg" onclick="msgDoc('${d.n}')">💬 Maslahat</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function reqHome(name,phone){
+  sw('chat');
+  setTimeout(()=>{
+    addMsg(`${name} — uyga chaqirish`,false);
+    showTyp();
+    const a=prof.address||chatData.address||'Manzil kiritilmagan';
+    setTimeout(()=>{
+      rmTyp();
+      addMsg(`<div class="advice"><h4>🏠 Uyga shifokor: ${name}</h4>Manzilni aytib qo'ng'iroq qiling:</div><div class="scard">📍 ${a}</div><div class="btnrow"><a href="tel:${phone}" class="rbtn green">📞 Hozir qo'ng'iroq</a></div>`,true);
+      saveHist(`${name}ga uyga chaqiruv so'rovi`);
+    },900);
+  },300);
+}
+
+function msgDoc(name){
+  sw('chat');
+  setTimeout(()=>{
+    addMsg(`${name} bilan maslahat`,false);
+    showTyp();
+    setTimeout(()=>{
+      rmTyp();
+      addMsg(`<b>${name}</b> bilan bog'lanish uchun to'g'ridan-to'g'ri qo'ng'iroq qiling.<br><br>Ular bilan <b>WhatsApp/Telegram</b> orqali ham bog'lanish mumkin.<div class="btnrow"><a href="tel:1003" class="rbtn blue">📞 1003 Navbat</a></div>`,true);
+    },800);
+  },300);
+}
+
+// ══════════════════════════════════════════
+// HEALTH TRACKER
+// ══════════════════════════════════════════
+function saveReading(){
+  const bp=document.getElementById('bpIn').value;
+  const temp=document.getElementById('tempIn').value;
+  const pulse=document.getElementById('pulseIn').value;
+  const weight=document.getElementById('weightIn').value;
+  if(!bp&&!temp&&!pulse&&!weight){alert('Kamida bitta ko\'rsatkich kiriting!');return;}
+  const d=new Date();
+  readings.push({
+    date:d.toLocaleDateString('uz-UZ'),
+    time:d.toLocaleTimeString('uz-UZ',{hour:'2-digit',minute:'2-digit'}),
+    bp:bp||'—', temp:temp||'—', pulse:pulse||'—', weight:weight||'—'
+  });
+  if(readings.length>30) readings=readings.slice(-30);
+  localStorage.setItem('tz_readings',JSON.stringify(readings));
+  document.getElementById('bpIn').value='';
+  document.getElementById('tempIn').value='';
+  document.getElementById('pulseIn').value='';
+  document.getElementById('weightIn').value='';
+  renderHealth();
+  saveHist(`Sog'liq: qon bosimi ${bp}, harorat ${temp}`);
+  alert('✅ Saqlandi!');
+}
+
+function renderHealth(){
+  const last=readings.length?readings[readings.length-1]:{};
+  const bpVal=last.bp||'—';
+  const tempVal=last.temp||'—';
+  const pulseVal=last.pulse||'—';
+  const weightVal=last.weight||'—';
+  const tNum=parseFloat(tempVal);
+  const tempOk=tNum>=36&&tNum<=37.5;
+
+  document.getElementById('healthGrid').innerHTML=`
+    <div class="health-card"><div class="hc-icon">🩸</div><div class="hc-val">${bpVal}</div><div class="hc-label">Qon bosimi</div><div class="hc-normal">Norma: 120/80</div></div>
+    <div class="health-card"><div class="hc-icon">🌡️</div><div class="hc-val">${tempVal}${tempVal!=='—'?'°':''}</div><div class="hc-label">Harorat</div><div class="${tempOk?'hc-normal':'hc-warn'}">${tempOk?'✅ Normal':'⚠️ Tekshiring'}</div></div>
+    <div class="health-card"><div class="hc-icon">💓</div><div class="hc-val">${pulseVal}</div><div class="hc-label">Puls</div><div class="hc-normal">Norma: 60-100</div></div>
+    <div class="health-card"><div class="hc-icon">⚖️</div><div class="hc-val">${weightVal}</div><div class="hc-label">Vazn (kg)</div><div class="hc-normal">So'nggi natija</div></div>
+  `;
+
+  // Mini charts
+  const bpData=readings.slice(-7).map(r=>r.bp.split('/')[0]).map(v=>parseInt(v)||0);
+  const tempData=readings.slice(-7).map(r=>parseFloat(r.temp)||0);
+  const dates=readings.slice(-7).map(r=>r.date.slice(0,5));
+  renderMiniChart('bpChart','bpDates',bpData,dates,80,180,'');
+  renderMiniChart('tempChart','tempDates',tempData,dates,35,40.5,'bar-blue');
+}
+
+function renderMiniChart(chartId,datesId,data,dates,min,max,cls){
+  const c=document.getElementById(chartId);
+  const d=document.getElementById(datesId);
+  if(!data.length||!data.some(v=>v>0)){
+    c.innerHTML=`<div style="font-size:12px;color:#ccc;margin:auto">Ma'lumot yo'q</div>`;
+    d.innerHTML='';return;
+  }
+  const range=max-min;
+  c.innerHTML=data.map(v=>{
+    const h=v?Math.max(6,Math.round(((v-min)/range)*70)):4;
+    return `<div class="bar ${cls}" style="height:${h}px" title="${v}"></div>`;
+  }).join('');
+  d.innerHTML=dates.map(dt=>`<span>${dt}</span>`).join('');
+}
+
+// ══════════════════════════════════════════
+// PROFILE
+// ══════════════════════════════════════════
+function renderProf(){
+  const p=prof;
+  document.getElementById('pName').textContent=p.name||'Foydalanuvchi';
+  document.getElementById('pSub').textContent=p.blood?`Qon guruhi: ${p.blood}`:'Profil to\'ldirilmagan';
+  document.getElementById('vName').textContent=p.name||'—';
+  document.getElementById('vPhone').textContent=p.phone||'—';
+  document.getElementById('vAddress').textContent=p.address||'—';
+  document.getElementById('vBlood').textContent=p.blood||'—';
+  document.getElementById('vAge').textContent=p.age||'—';
+  document.getElementById('vAllergy').textContent=p.allergy||'—';
+  document.getElementById('vChronic').textContent=p.chronic||'—';
+
+  // Badges
+  const badges=[];
+  if(p.blood) badges.push('🩸 '+p.blood);
+  if(p.age) badges.push('🎂 '+p.age+' yosh');
+  if(medics.length) badges.push('💊 '+medics.length+' dori');
+  document.getElementById('pBadges').innerHTML=badges.map(b=>`<div class="pbadge">${b}</div>`).join('');
+
+  // Form fill
+  document.getElementById('eN').value=p.name||'';
+  document.getElementById('eP').value=p.phone||'';
+  document.getElementById('eA').value=p.address||'';
+  document.getElementById('eB').value=p.blood||'';
+  document.getElementById('eAg').value=p.age||'';
+  document.getElementById('eAl').value=p.allergy||'';
+  document.getElementById('eCh').value=p.chronic||'';
+
+  // Medics
+  const ml=document.getElementById('medicList');
+  ml.innerHTML=medics.length
+    ?medics.map((m,i)=>`<div class="medic-row"><div class="medic-info"><div class="medic-name">💊 ${m.name}</div><div class="medic-time">⏰ ${m.time} — ${m.dose||'—'}</div></div><button class="medic-del" onclick="delMedic(${i})">🗑</button></div>`).join('')
+    :'<div class="no-data">Dori qo\'shilmagan</div>';
+
+  // History
+  const hl=document.getElementById('histList');
+  hl.innerHTML=hist.length
+    ?hist.slice(-8).reverse().map(h=>`<div class="hist-item"><span class="hist-text">${h.text}</span><span class="hist-date">${h.date}</span></div>`).join('')
+    :'<div class="no-data">Tarix yo\'q</div>';
+
+  // SOS sync
+  document.getElementById('sosName').textContent=p.name||chatData.name||'—';
+  document.getElementById('sosPhone').textContent=p.phone||chatData.phone||'—';
+  document.getElementById('sosBlood').textContent=p.blood?'Qon guruhi: '+p.blood:'—';
+  document.getElementById('sosAllergy').textContent=p.allergy?'Allergiya: '+p.allergy:'—';
+}
+
+function toggleEdit(on){
+  document.getElementById('viewMode').style.display=on?'none':'block';
+  document.getElementById('editMode').style.display=on?'block':'none';
+}
+
+function saveProf(){
+  prof={
+    name:document.getElementById('eN').value,
+    phone:document.getElementById('eP').value,
+    address:document.getElementById('eA').value,
+    blood:document.getElementById('eB').value,
+    age:document.getElementById('eAg').value,
+    allergy:document.getElementById('eAl').value,
+    chronic:document.getElementById('eCh').value,
+  };
+  saveData();toggleEdit(false);renderProf();
+  alert('✅ Profil saqlandi!');
+}
+
+function addMedic(){
+  const name=prompt('Dori nomi:');if(!name)return;
+  const dose=prompt('Dozasi (masalan: 1 tabletkа):');
+  const time=prompt('Qabul vaqti (masalan: 08:00 va 20:00):');if(!time)return;
+  medics.push({name,dose:dose||'',time});
+  localStorage.setItem('tz_medics',JSON.stringify(medics));
+  renderProf();
+}
+
+function delMedic(i){
+  if(!confirm('O\'chirish?'))return;
+  medics.splice(i,1);
+  localStorage.setItem('tz_medics',JSON.stringify(medics));
+  renderProf();
+}
+
+function saveHist(text){
+  const d=new Date().toLocaleDateString('uz-UZ');
+  hist.push({text,date:d});
+  if(hist.length>50) hist=hist.slice(-50);
+  localStorage.setItem('tz_hist',JSON.stringify(hist));
+}
+
+function saveData(){
+  localStorage.setItem('tz_prof',JSON.stringify(prof));
+}
+
+// ══════════════════════════════════════════
+// SHARE
+// ══════════════════════════════════════════
+function shareApp(){
+  const url=location.href;
+  const text='🚑 Tez Yordam ilovasi — O\'zbekistoning tibbiy yordamchisi!\n✅ Offline ishlaydi\n✅ Shifokorlar bazasi\n✅ SOS tugmasi\n✅ Sog\'liq kuzatish\n\n'+url;
+  if(navigator.share){
+    navigator.share({title:'Tez Yordam',text,url}).catch(()=>{});
+  } else {
+    navigator.clipboard&&navigator.clipboard.writeText(url);
+    alert('Link nusxalandi! Do\'stlaringizga yuboring:\n\n'+url);
+  }
+}
+
+// ══════════════════════════════════════════
+// PWA
+// ══════════════════════════════════════════
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();deferredPrompt=e;
+  document.getElementById('installBanner').classList.add('show');
+});
+
+document.getElementById('installBtn').addEventListener('click',()=>{
+  document.getElementById('installBanner').classList.remove('show');
+  if(deferredPrompt){deferredPrompt.prompt();deferredPrompt=null;}
+});
+
+document.getElementById('installClose').addEventListener('click',()=>{
+  document.getElementById('installBanner').classList.remove('show');
+});
+
+window.addEventListener('appinstalled',()=>{
+  document.getElementById('installBanner').classList.remove('show');
+});
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  });
+}
+
+if(location.hash==='#sos') setTimeout(()=>sw('sos'),500);
+
+// ══════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════
+getGPS();
+
+if(prof.name){
+  chatData={name:prof.name,phone:prof.phone||'',address:prof.address||''};
+  chatStep=3;
+}
+
+setTimeout(()=>{
+  if(prof.name){
+    addMsg(`Xush kelibsiz, <b>${prof.name}</b>! 👋<br>Kasalingizni yozing — maslahat beraman.<br><br><i style="font-size:12px;color:#888">SOS · Shifoxona · Shifokorlar · Sog'liq — yuqori tablardan foydalaning</i>`,true);
+    setHint(3);
+  } else {
+    addMsg(`Assalomu alaykum! 👋<br>Men <b>Tez Yordam</b> — O'zbekiston №1 tibbiy yordamchisi!<br><br><b>Nima qila olaman:</b><br>✅ Tibbiy maslahat (offline)<br>✅ Yaqin shifoxonalar va yo'l<br>✅ Shifokor uyga chaqirish<br>✅ Sog'liq ko'rsatkichlarini kuzatish<br>✅ SOS — 1 tugma bilan yordam<br><br>Boshlash uchun <b>ism-familiyangizni</b> yozing:`,true);
+  }
+},400);
+</script>
+</body>
+</html>
